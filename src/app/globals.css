@@ -1,26 +1,259 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #f4eee5;
+  background: #171512;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.music-app {
+  --accent: #9b7950;
+  min-height: 100vh;
+  padding: 30px clamp(18px, 5vw, 75px);
+  background: #171512;
+  color: #f4eee5;
+  transition: background .3s, color .3s;
+}
+
+.theme-vintage {
+  background: #211c16;
+  color: #f3e6d0;
+}
+
+.theme-modern {
+  background: #111214;
+  color: #f5f5f5;
+}
+
+.theme-premium {
+  background: #e9e9ed;
+  color: #202027;
+}
+
+.theme-industrial {
+  background: #080808;
+  color: #f4f4f4;
+}
+
+.theme-fantasy {
+  background: #171023;
+  color: #f1e9ff;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 25px;
+  border-bottom: 1px solid #88888835;
+}
+
+.brand, .top-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.brand-icon {
+  font-size: 36px;
+  color: var(--accent);
+}
+
+.brand h1 {
+  font-size: 17px;
+  letter-spacing: 3px;
+  margin: 0;
+}
+
+.brand p, .eyebrow, .count, footer {
+  font-size: 10px;
+  letter-spacing: 2px;
+  opacity: .65;
+}
+
+.brand p {
+  margin: 5px 0 0;
+}
+
+.status {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #78c98b;
+}
+
+.settings-button {
+  border: 1px solid #88888855;
+  border-radius: 30px;
+  background: transparent;
+  color: inherit;
+  padding: 10px 16px;
+}
+
+.welcome {
+  padding: 65px 0 45px;
+}
+
+.welcome h2 {
+  font-size: clamp(40px, 7vw, 75px);
+  letter-spacing: -3px;
+  margin: 12px 0;
+}
+
+.welcome > p:last-child {
+  opacity: .65;
+}
+
+.section {
+  margin: 45px 0;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  font-size: 25px;
+  margin: 8px 0 0;
+}
+
+.count {
+  border: 1px solid #88888855;
+  border-radius: 20px;
+  padding: 7px 12px;
+}
+
+.theme-grid, .mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 13px;
+}
+
+.theme-card, .mode-card {
+  text-align: left;
+  min-height: 135px;
+  padding: 20px;
+  border: 1px solid #88888855;
+  border-radius: 12px;
+  background: #8888880b;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border .2s, transform .2s, background .2s;
+}
+
+.theme-card:hover, .mode-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
+}
+
+.theme-card.selected, .mode-card.selected {
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.theme-dot {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--card-accent);
+}
+
+.theme-card strong, .mode-card strong {
+  font-size: 16px;
+}
+
+.theme-card small, .mode-card small {
+  opacity: .65;
+  font-size: 12px;
+}
+
+.selected-label {
+  color: var(--accent);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.mode-icon {
+  font-size: 30px;
+  color: var(--accent);
+}
+
+.preview {
+  margin-top: 55px;
+  padding: 30px;
+  border: 1px solid #88888855;
+  border-radius: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #8888880b;
+}
+
+.preview h2 {
+  font-size: 32px;
+  margin: 10px 0;
+}
+
+.preview p:last-child {
+  opacity: .65;
+}
+
+.preview-disc {
+  width: 100px;
+  height: 100px;
+  border: 8px solid #88888855;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+  color: var(--accent);
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 35px 0 10px;
+  border-top: 1px solid #88888835;
+  margin-top: 50px;
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .top-actions {
+    flex-wrap: wrap;
+  }
+
+  .welcome {
+    padding-top: 45px;
+  }
+
+  footer {
+    flex-direction: column;
+  }
 }
