@@ -2,6 +2,8 @@
 'use client'
 
 import { useState } from 'react'
+import MusicLibrary from '../components/MusicLibrary'
+import MaestroCursor from '../components/MaestroCursor'
 
 const themes = [
   { id: 'vintage', name: 'Vintage', description: 'Warm retro colours', color: '#9b7950' },
@@ -30,6 +32,7 @@ export default function Home() {
       className={`music-app theme-${theme}`}
       style={{ '--accent': selectedTheme.color } as React.CSSProperties}
     >
+      <MaestroCursor theme={theme} mode={mode} />
       <header className="topbar">
         <div className="brand">
           <span className="brand-icon">♫</span>
@@ -109,6 +112,7 @@ export default function Home() {
         </div>
         <div className="preview-disc">♫</div>
       </section>
+<MusicLibrary />
 
       <footer>
         <span>WHY_DM MUSIC © 2026</span>
