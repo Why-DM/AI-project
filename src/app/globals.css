@@ -572,3 +572,545 @@ button:disabled {
     animation: none !important;
   }
 }
+
+/* =================================
+   WHY_DM CASSETTE PLAYER
+================================= */
+
+.cassette-player {
+  margin: 55px auto;
+  padding: 35px 20px;
+  max-width: 1050px;
+  color: var(--text-primary, #eee);
+}
+
+.cassette-heading {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.cassette-heading p {
+  letter-spacing: 4px;
+  font-size: 11px;
+  opacity: .65;
+}
+
+.cassette-heading h2 {
+  font-size: 30px;
+  margin: 12px 0;
+}
+
+.cassette-heading span {
+  font-size: 11px;
+  letter-spacing: 3px;
+  opacity: .6;
+}
+
+.boombox {
+  position: relative;
+  max-width: 760px;
+  min-height: 370px;
+  margin: auto;
+  padding: 35px;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  grid-template-rows: 35px 190px 65px;
+  gap: 15px;
+  align-items: center;
+  background: linear-gradient(145deg, #77736b, #292929 55%, #111);
+  border: 3px solid #aaa18c;
+  border-radius: 22px;
+  box-shadow:
+    inset 0 2px 8px #ffffff30,
+    0 25px 50px #0008;
+}
+
+.boombox-brand {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: #e9d6a8;
+  letter-spacing: 5px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.speaker {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    #222 0px,
+    #222 3px,
+    #555 4px,
+    #222 6px
+  );
+  border: 7px solid #999080;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 15px #000;
+}
+
+.speaker-cone {
+  width: 55%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #999 0%, #333 35%, #111 70%);
+  border: 3px solid #777;
+}
+
+.cassette-slot {
+  min-height: 175px;
+  background: #111;
+  border: 5px solid #88816f;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  box-shadow: inset 0 0 18px #000;
+}
+
+.insert-cassette {
+  padding: 15px;
+  background: #292929;
+  color: #e7d4a5;
+  border: 1px dashed #a99a75;
+  cursor: pointer;
+  letter-spacing: 2px;
+}
+
+.cassette {
+  position: relative;
+  width: 100%;
+  max-width: 210px;
+  height: 125px;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #d1c6a5, #82765d);
+  border: 4px solid #ddd0ae;
+  box-shadow: 0 5px 12px #0009;
+}
+
+.cassette-label {
+  position: absolute;
+  top: 8px;
+  left: 10%;
+  width: 80%;
+  text-align: center;
+  padding: 5px;
+  background: #eee1bd;
+  color: #28231a;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.cassette-reel {
+  position: absolute;
+  top: 48px;
+  left: 25%;
+  width: 30px;
+  height: 30px;
+  border: 5px dotted #333;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #222;
+}
+
+.cassette-reel:nth-of-type(3) {
+  left: 65%;
+}
+
+.spinning {
+  animation: cassette-spin 1.5s linear infinite;
+}
+
+@keyframes cassette-spin {
+  to { transform: rotate(360deg); }
+}
+
+.cassette-window {
+  position: absolute;
+  bottom: 8px;
+  left: 25%;
+  width: 50%;
+  height: 12px;
+  background: #292929;
+  border-radius: 4px;
+}
+
+.cassette-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.cassette-controls button {
+  padding: 10px 17px;
+  background: linear-gradient(#d0c5a8, #77705f);
+  border: 1px solid #eee0bd;
+  border-radius: 5px;
+  color: #171717;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #39352d;
+}
+
+.cassette-controls button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.cassette-controls button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.boombox-display {
+  grid-column: 1 / -1;
+  padding: 12px;
+  text-align: center;
+  background: #171d16;
+  color: #9fce91;
+  font-family: monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  border: 2px solid #555;
+  border-radius: 5px;
+}
+
+.boombox-display span {
+  margin-left: 15px;
+}
+
+@media (max-width: 650px) {
+  .boombox {
+    padding: 18px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 30px 130px 130px auto auto;
+  }
+
+  .boombox-brand,
+  .cassette-controls,
+  .boombox-display {
+    grid-column: 1 / -1;
+  }
+
+  .cassette-slot {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .speaker {
+    width: 110px;
+    justify-self: center;
+  }
+}
+
+/* =====================================
+   WHY_DM MUSIC — CD PLAYER EXPERIENCE
+===================================== */
+
+.cd-room {
+  --cd-accent: #b99a65;
+  padding: 55px 24px;
+  margin: 50px auto;
+  max-width: 1200px;
+  color: var(--text-primary, inherit);
+  border-radius: 24px;
+  background: rgba(120, 120, 120, 0.035);
+}
+
+.cd-modern {
+  --cd-accent: #777777;
+}
+
+.cd-premium {
+  --cd-accent: #b7b7b7;
+}
+
+.cd-industrial {
+  --cd-accent: #e33434;
+}
+
+.cd-fantasy {
+  --cd-accent: #9874d6;
+}
+
+.cd-heading {
+  text-align: center;
+  margin-bottom: 55px;
+}
+
+.cd-heading p,
+.cd-heading span {
+  font-size: 11px;
+  letter-spacing: 4px;
+  opacity: 0.65;
+}
+
+.cd-heading h2 {
+  font-size: clamp(35px, 6vw, 65px);
+  margin: 15px 0;
+  font-weight: 700;
+}
+
+.cd-case-area,
+.cd-cleaning-area,
+.cd-walkman-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 65px auto;
+  gap: 22px;
+}
+
+.cd-room h3 {
+  font-size: 12px;
+  letter-spacing: 3px;
+  opacity: 0.65;
+}
+
+/* JEWEL CASE */
+
+.jewel-case {
+  position: relative;
+  width: 280px;
+  height: 210px;
+  perspective: 900px;
+}
+
+.jewel-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(145deg, #333, #171717);
+  color: white;
+  border: 8px solid #aaa;
+  border-radius: 8px;
+  box-shadow: 0 15px 35px #0004;
+}
+
+.jewel-cover span {
+  color: var(--cd-accent);
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 5px;
+}
+
+.jewel-cover strong {
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.jewel-cover small {
+  font-size: 9px;
+  opacity: 0.65;
+}
+
+.jewel-disc {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  top: 20px;
+  right: -100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-conic-gradient(
+    #c8c8c8 0deg,
+    #f5f5f5 15deg,
+    #999 30deg,
+    #e7e7e7 45deg
+  );
+  box-shadow: 0 5px 20px #0005;
+  color: #222;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.disc-hole {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #555;
+  border: 5px solid #bbb;
+}
+
+.jewel-disc span {
+  position: absolute;
+  top: 25px;
+}
+
+/* BUTTONS */
+
+.cd-actions,
+.walkman-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.cd-room button {
+  padding: 12px 19px;
+  border: 1px solid var(--cd-accent);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  transition: 0.2s ease;
+}
+
+.cd-room button:hover:not(:disabled) {
+  background: var(--cd-accent);
+  color: #111;
+  transform: translateY(-2px);
+}
+
+.cd-room button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* CLEANING AREA */
+
+.cleaning-disc {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: repeating-conic-gradient(
+    #777 0deg,
+    #eee 25deg,
+    #aaa 50deg,
+    #f8f8f8 75deg
+  );
+  box-shadow: 0 15px 40px #0004;
+  transition: 0.5s;
+}
+
+.cleaning-disc span {
+  font-size: 11px;
+  font-weight: 800;
+  color: #222;
+  letter-spacing: 2px;
+}
+
+.cleaning-disc.cleaned {
+  filter: brightness(1.15);
+  box-shadow: 0 0 35px var(--cd-accent);
+}
+
+.cd-cleaning-area p {
+  opacity: 0.7;
+  text-align: center;
+}
+
+/* WALKMAN */
+
+.walkman {
+  width: min(100%, 370px);
+  padding: 25px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #aaa, #555);
+  border: 3px solid #ccc;
+  box-shadow:
+    15px 20px 40px #0005,
+    inset 0 2px 5px #fff8;
+}
+
+.walkman-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px;
+  margin-bottom: 22px;
+  background: #a9b5a0;
+  color: #20251e;
+  border: 5px solid #333;
+  border-radius: 5px;
+  font-family: monospace;
+}
+
+.walkman-screen span {
+  font-size: 10px;
+}
+
+.walkman-screen strong {
+  font-size: 25px;
+  letter-spacing: 3px;
+}
+
+.walkman-screen small {
+  font-size: 11px;
+}
+
+.walkman-disc {
+  position: relative;
+  width: 175px;
+  height: 175px;
+  margin: 20px auto;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    #aaa 0px,
+    #eee 3px,
+    #777 6px,
+    #ccc 9px
+  );
+  box-shadow: 0 8px 20px #0005;
+}
+
+.cd-spinning {
+  animation: cd-rotation 2s linear infinite;
+}
+
+@keyframes cd-rotation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.walkman-controls {
+  padding-top: 15px;
+  border-top: 1px solid #ffffff55;
+}
+
+.cd-reset {
+  display: block;
+  margin: 50px auto 0;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .cd-room {
+    padding: 35px 12px;
+  }
+
+  .jewel-case {
+    transform: scale(0.85);
+    margin: -10px 0;
+  }
+
+  .walkman {
+    padding: 17px;
+  }
+}

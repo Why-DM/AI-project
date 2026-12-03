@@ -1,7 +1,8 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import MusicLibrary from '../components/MusicLibrary'
 import MaestroCursor from '../components/MaestroCursor'
 
@@ -22,10 +23,35 @@ const modes = [
 ]
 
 export default function Home() {
+  const router = useRouter()
+
   const [theme, setTheme] = useState('vintage')
   const [mode, setMode] = useState('standard')
 
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('why-dm-theme')
+
+    if (savedTheme && themes.some((item) => item.id === savedTheme)) {
+      setTheme(savedTheme)
+    }
+  }, [])
+
   const selectedTheme = themes.find((item) => item.id === theme)!
+
+  function selectTheme(themeId: string) {
+    setTheme(themeId)
+    localStorage.setItem('why-dm-theme', themeId)
+  }
+
+  function selectPlayer(modeId: string) {
+  setMode(modeId)
+
+  if (modeId === 'cassette') {
+    router.push('/cassette')
+  } else if (modeId === 'cd') {
+    router.push('/cd')
+  }
+}
 
   return (
     <main
@@ -33,6 +59,7 @@ export default function Home() {
       style={{ '--accent': selectedTheme.color } as React.CSSProperties}
     >
       <MaestroCursor theme={theme} mode={mode} />
+
       <header className="topbar">
         <div className="brand">
           <span className="brand-icon">♫</span>
@@ -41,6 +68,7 @@ export default function Home() {
             <p>YOUR PERSONAL MUSIC UNIVERSE</p>
           </div>
         </div>
+
         <div className="top-actions">
           <span className="status">● SYSTEM ONLINE</span>
           <button className="settings-button">⚙ Settings</button>
@@ -67,13 +95,16 @@ export default function Home() {
             <button
               key={item.id}
               className={`theme-card ${theme === item.id ? 'selected' : ''}`}
-              onClick={() => setTheme(item.id)}
+              onClick={() => selectTheme(item.id)}
               style={{ '--card-accent': item.color } as React.CSSProperties}
             >
               <span className="theme-dot" />
               <strong>{item.name}</strong>
               <small>{item.description}</small>
-              {theme === item.id && <span className="selected-label">SELECTED ✓</span>}
+
+              {theme === item.id && (
+                <span className="selected-label">SELECTED ✓</span>
+              )}
             </button>
           ))}
         </div>
@@ -93,12 +124,15 @@ export default function Home() {
             <button
               key={item.id}
               className={`mode-card ${mode === item.id ? 'selected' : ''}`}
-              onClick={() => setMode(item.id)}
+              onClick={() => selectPlayer(item.id)}
             >
               <span className="mode-icon">{item.icon}</span>
               <strong>{item.name}</strong>
               <small>{item.description}</small>
-              {mode === item.id && <span className="selected-label">SELECTED ✓</span>}
+
+              {mode === item.id && (
+                <span className="selected-label">SELECTED ✓</span>
+              )}
             </button>
           ))}
         </div>
@@ -110,9 +144,11 @@ export default function Home() {
           <h2>{modes.find((item) => item.id === mode)?.name}</h2>
           <p>Theme: {selectedTheme.name}</p>
         </div>
+
         <div className="preview-disc">♫</div>
       </section>
-<MusicLibrary />
+
+      <MusicLibrary />
 
       <footer>
         <span>WHY_DM MUSIC © 2026</span>
