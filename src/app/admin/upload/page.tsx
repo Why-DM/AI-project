@@ -26,9 +26,10 @@ export default function UploadPage() {
 
   useEffect(() => {
     async function checkAdmin() {
-      const { data: { user } } = await supabase.auth.getUser()
+      const { data: { user }, error: userError } =
+        await supabase.auth.getUser()
 
-      if (!user) {
+      if (userError || !user) {
         router.replace('/admin/login')
         return
       }
@@ -42,9 +43,13 @@ export default function UploadPage() {
         return
       }
 
-      const { count } = await supabase
+      const { count, error: countError } = await supabase
         .from('songs')
         .select('*', { count: 'exact', head: true })
+
+      if (countError) {
+        setError(`Could not check song count: ${countError.message}`)
+      }
 
       setSongCount(count ?? 0)
       setChecking(false)
@@ -55,6 +60,10 @@ export default function UploadPage() {
 
   async function handleUpload(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+
+    // Capture the form before any asynchronous operations.
+    const form = e.currentTarget
+
     setError('')
     setMessage('')
 
@@ -63,7 +72,10 @@ export default function UploadPage() {
       return
     }
 
-    if (audioFile.type !== 'audio/mpeg' && !audioFile.name.toLowerCase().endsWith('.mp3')) {
+    if (
+      audioFile.type !== 'audio/mpeg' &&
+      !audioFile.name.toLowerCase().endsWith('.mp3')
+    ) {
       setError('Please select an MP3 audio file.')
       return
     }
@@ -80,35 +92,50 @@ export default function UploadPage() {
 
     setUploading(true)
 
-    const safeName = `${Date.now()}-${audioFile.name.replace(/[^a-zA-Z0-9.-]/g, '-')}`
-    const artworkName = `${Date.now()}-${artworkFile.name.replace(/[^a-zA-Z0-9.-]/g, '-')}`
+    const timestamp = Date.now()
+
+    const safeName = `${timestamp}-${audioFile.name.replace(/[^a-zA-Z0-9.-]/g, '-')}`
+    const artworkName = `${timestamp}-${artworkFile.name.replace(/[^a-zA-Z0-9.-]/g, '-')}`
 
     let audioPath: string | null = null
     let originalArtworkPath: string | null = null
     let fakeArtworkPath: string | null = null
     let albumId: string | null = null
+    let songInserted = false
 
     try {
-      const { data: audioData, error: audioError } = await supabase.storage
-        .from('music-files')
-        .upload(safeName, audioFile, {
-          contentType: 'audio/mpeg',
-          upsert: false,
-        })
+      // 1. Upload MP3.
+      const { data: audioData, error: audioError } =
+        await supabase.storage
+          .from('music-files')
+          .upload(safeName, audioFile, {
+            contentType: 'audio/mpeg',
+            upsert: false,
+          })
 
-      if (audioError) throw audioError
+      if (audioError) {
+        throw new Error(`MP3 upload failed: ${audioError.message}`)
+      }
+
       audioPath = audioData.path
 
-      const { data: originalData, error: originalError } = await supabase.storage
-        .from('og-art')
-        .upload(artworkName, artworkFile, {
-          upsert: false,
-        })
+      // 2. Upload original artwork.
+      const { data: originalData, error: originalError } =
+        await supabase.storage
+          .from('og-art')
+          .upload(artworkName, artworkFile, {
+            upsert: false,
+          })
 
-      if (originalError) throw originalError
+      if (originalError) {
+        throw new Error(`Original artwork upload failed: ${originalError.message}`)
+      }
+
       originalArtworkPath = originalData.path
 
+      // 3. Create square artwork.
       const image = await createImageBitmap(artworkFile)
+
       const canvas = document.createElement('canvas')
       const size = Math.min(image.width, image.height)
       const startX = (image.width - size) / 2
@@ -118,7 +145,10 @@ export default function UploadPage() {
       canvas.height = 600
 
       const context = canvas.getContext('2d')
-      if (!context) throw new Error('Could not process album artwork.')
+
+      if (!context) {
+        throw new Error('Could not process album artwork.')
+      }
 
       context.drawImage(
         image,
@@ -132,52 +162,76 @@ export default function UploadPage() {
         600
       )
 
+      image.close()
+
       const squareArtwork = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((blob) => {
-          if (blob) resolve(blob)
-          else reject(new Error('Could not create square artwork.'))
-        }, 'image/jpeg', 0.9)
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              resolve(blob)
+            } else {
+              reject(new Error('Could not create square artwork.'))
+            }
+          },
+          'image/jpeg',
+          0.9
+        )
       })
 
-      const fakeArtworkName = `${Date.now()}-square.jpg`
+      // 4. Upload formatted artwork.
+      const fakeArtworkName = `${timestamp}-square.jpg`
 
-      const { data: fakeData, error: fakeError } = await supabase.storage
-        .from('fake-art')
-        .upload(fakeArtworkName, squareArtwork, {
-          contentType: 'image/jpeg',
-          upsert: false,
-        })
+      const { data: fakeData, error: fakeError } =
+        await supabase.storage
+          .from('fake-art')
+          .upload(fakeArtworkName, squareArtwork, {
+            contentType: 'image/jpeg',
+            upsert: false,
+          })
 
-      if (fakeError) throw fakeError
+      if (fakeError) {
+        throw new Error(`Formatted artwork upload failed: ${fakeError.message}`)
+      }
+
       fakeArtworkPath = fakeData.path
 
-      const { data: existingAlbums, error: albumSearchError } = await supabase
-        .from('albums')
-        .select('id')
-        .eq('name', album.trim())
-        .eq('artist', artist.trim())
-        .limit(1)
+      // 5. Find existing album.
+      const { data: existingAlbums, error: albumSearchError } =
+        await supabase
+          .from('albums')
+          .select('id')
+          .eq('name', album.trim())
+          .eq('artist', artist.trim())
+          .limit(1)
 
-      if (albumSearchError) throw albumSearchError
+      if (albumSearchError) {
+        throw new Error(`Album lookup failed: ${albumSearchError.message}`)
+      }
 
       if (existingAlbums && existingAlbums.length > 0) {
         albumId = existingAlbums[0].id
       } else {
-        const { data: newAlbum, error: albumError } = await supabase
-          .from('albums')
-          .insert({
-            name: album.trim(),
-            artist: artist.trim(),
-            year: year ? Number(year) : null,
-            cover_path: originalArtworkPath,
-          })
-          .select('id')
-          .single()
+        // 6. Create album if it doesn't exist.
+        const { data: newAlbum, error: albumError } =
+          await supabase
+            .from('albums')
+            .insert({
+              name: album.trim(),
+              artist: artist.trim(),
+              year: year ? Number(year) : null,
+              cover_path: originalArtworkPath,
+            })
+            .select('id')
+            .single()
 
-        if (albumError) throw albumError
+        if (albumError) {
+          throw new Error(`Album creation failed: ${albumError.message}`)
+        }
+
         albumId = newAlbum.id
       }
 
+      // 7. Insert song record only after all files are uploaded.
       const { error: songError } = await supabase
         .from('songs')
         .insert({
@@ -190,8 +244,13 @@ export default function UploadPage() {
           artwork_path: fakeArtworkPath,
         })
 
-      if (songError) throw songError
+      if (songError) {
+        throw new Error(`Song database insertion failed: ${songError.message}`)
+      }
 
+      songInserted = true
+
+      // 8. Update interface.
       setSongCount((count) => count + 1)
       setMessage('Song uploaded successfully!')
 
@@ -203,17 +262,49 @@ export default function UploadPage() {
       setAudioFile(null)
       setArtworkFile(null)
 
-      const form = e.currentTarget
+      // Safe because the form was captured before awaiting.
       form.reset()
+
     } catch (err) {
       console.error('Upload failed:', err)
 
-      // Remove files uploaded during an unsuccessful attempt.
-      if (audioPath) await supabase.storage.from('music-files').remove([audioPath])
-      if (originalArtworkPath) await supabase.storage.from('og-art').remove([originalArtworkPath])
-      if (fakeArtworkPath) await supabase.storage.from('fake-art').remove([fakeArtworkPath])
+      // Clean up uploaded files if the song was not inserted.
+      if (!songInserted) {
+        const cleanupErrors: string[] = []
 
-      setError(err instanceof Error ? err.message : 'Upload failed.')
+        if (audioPath) {
+          const { error } = await supabase.storage
+            .from('music-files')
+            .remove([audioPath])
+
+          if (error) cleanupErrors.push(error.message)
+        }
+
+        if (originalArtworkPath) {
+          const { error } = await supabase.storage
+            .from('og-art')
+            .remove([originalArtworkPath])
+
+          if (error) cleanupErrors.push(error.message)
+        }
+
+        if (fakeArtworkPath) {
+          const { error } = await supabase.storage
+            .from('fake-art')
+            .remove([fakeArtworkPath])
+
+          if (error) cleanupErrors.push(error.message)
+        }
+
+        if (cleanupErrors.length > 0) {
+          console.error('File cleanup errors:', cleanupErrors)
+        }
+      }
+
+      setError(
+        err instanceof Error ? err.message : 'Upload failed.'
+      )
+
     } finally {
       setUploading(false)
     }
@@ -230,7 +321,11 @@ export default function UploadPage() {
   return (
     <main className="min-h-screen bg-[#101010] text-white px-5 py-10 md:px-12">
       <div className="max-w-3xl mx-auto">
-        <Link href="/admin" className="text-amber-400 hover:underline">
+
+        <Link
+          href="/admin"
+          className="text-amber-400 hover:underline"
+        >
           ← Back to Admin Studio
         </Link>
 
@@ -250,8 +345,12 @@ export default function UploadPage() {
           onSubmit={handleUpload}
           className="mt-10 bg-[#1b1b1b] border border-white/10 rounded-2xl p-6 md:p-8 space-y-6"
         >
+
           <div>
-            <label className="block text-sm mb-2">Song Title *</label>
+            <label className="block text-sm mb-2">
+              Song Title *
+            </label>
+
             <input
               required
               value={title}
@@ -262,7 +361,10 @@ export default function UploadPage() {
           </div>
 
           <div>
-            <label className="block text-sm mb-2">Artist *</label>
+            <label className="block text-sm mb-2">
+              Artist *
+            </label>
+
             <input
               required
               value={artist}
@@ -273,7 +375,10 @@ export default function UploadPage() {
           </div>
 
           <div>
-            <label className="block text-sm mb-2">Album Name *</label>
+            <label className="block text-sm mb-2">
+              Album Name *
+            </label>
+
             <input
               required
               value={album}
@@ -284,8 +389,12 @@ export default function UploadPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
             <div>
-              <label className="block text-sm mb-2">Release Year</label>
+              <label className="block text-sm mb-2">
+                Release Year
+              </label>
+
               <input
                 type="number"
                 min="1"
@@ -298,7 +407,10 @@ export default function UploadPage() {
             </div>
 
             <div>
-              <label className="block text-sm mb-2">Genre</label>
+              <label className="block text-sm mb-2">
+                Genre
+              </label>
+
               <input
                 value={genre}
                 onChange={(e) => setGenre(e.target.value)}
@@ -306,10 +418,14 @@ export default function UploadPage() {
                 placeholder="Rock, Jazz, Pop..."
               />
             </div>
+
           </div>
 
           <div>
-            <label className="block text-sm mb-2">MP3 Audio File *</label>
+            <label className="block text-sm mb-2">
+              MP3 Audio File *
+            </label>
+
             <input
               required
               type="file"
@@ -317,6 +433,7 @@ export default function UploadPage() {
               onChange={(e) => setAudioFile(e.target.files?.[0] ?? null)}
               className="w-full text-sm text-white/70 file:mr-4 file:rounded-lg file:border-0 file:bg-amber-500 file:px-4 file:py-2 file:text-black"
             />
+
             {audioFile && (
               <p className="text-xs text-white/50 mt-2">
                 Selected: {audioFile.name}
@@ -325,7 +442,10 @@ export default function UploadPage() {
           </div>
 
           <div>
-            <label className="block text-sm mb-2">Album Artwork *</label>
+            <label className="block text-sm mb-2">
+              Album Artwork *
+            </label>
+
             <input
               required
               type="file"
@@ -333,6 +453,7 @@ export default function UploadPage() {
               onChange={(e) => setArtworkFile(e.target.files?.[0] ?? null)}
               className="w-full text-sm text-white/70 file:mr-4 file:rounded-lg file:border-0 file:bg-amber-500 file:px-4 file:py-2 file:text-black"
             />
+
             {artworkFile && (
               <p className="text-xs text-white/50 mt-2">
                 Selected: {artworkFile.name}
@@ -341,11 +462,15 @@ export default function UploadPage() {
           </div>
 
           {error && (
-            <p className="text-sm text-red-400">{error}</p>
+            <p className="text-sm text-red-400">
+              {error}
+            </p>
           )}
 
           {message && (
-            <p className="text-sm text-green-400">{message}</p>
+            <p className="text-sm text-green-400">
+              {message}
+            </p>
           )}
 
           <button
@@ -353,8 +478,13 @@ export default function UploadPage() {
             disabled={uploading || songCount >= 10}
             className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black font-semibold rounded-lg py-4 transition"
           >
-            {uploading ? 'Uploading...' : songCount >= 10 ? 'Library Full' : 'Upload Song'}
+            {uploading
+              ? 'Uploading...'
+              : songCount >= 10
+                ? 'Library Full'
+                : 'Upload Song'}
           </button>
+
         </form>
       </div>
     </main>
