@@ -5,6 +5,12 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import MusicLibrary from '../components/MusicLibrary'
 import MaestroCursor from '../components/MaestroCursor'
+import {
+  getSavedTheme,
+  saveTheme,
+  THEMES,
+  type Theme,
+} from '../lib/theme'
 
 const themes = [
   { id: 'vintage', name: 'Vintage', description: 'Warm retro colours', color: '#9b7950' },
@@ -22,36 +28,58 @@ const modes = [
   { id: 'standard', name: 'Standard', description: 'Modern music player', icon: '♫' },
 ]
 
+const playerRoutes: Record<string, string> = {
+  cassette: '/cassette',
+  cd: '/cd',
+  digital: '/digital',
+  vinyl: '/vinyl',
+  standard: '/player',
+}
+
 export default function Home() {
   const router = useRouter()
 
-  const [theme, setTheme] = useState('vintage')
+  const [theme, setTheme] = useState<Theme>('vintage')
   const [mode, setMode] = useState('standard')
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('why-dm-theme')
+    setTheme(getSavedTheme())
 
-    if (savedTheme && themes.some((item) => item.id === savedTheme)) {
-      setTheme(savedTheme)
+    const handleThemeChange = (event: Event) => {
+      const customEvent = event as CustomEvent<Theme>
+
+      if (THEMES.includes(customEvent.detail)) {
+        setTheme(customEvent.detail)
+      }
+    }
+
+    window.addEventListener('why-dm-theme-change', handleThemeChange)
+
+    return () => {
+      window.removeEventListener('why-dm-theme-change', handleThemeChange)
     }
   }, [])
 
-  const selectedTheme = themes.find((item) => item.id === theme)!
+  const selectedTheme = themes.find((item) => item.id === theme) ?? themes[0]
 
   function selectTheme(themeId: string) {
-    setTheme(themeId)
-    localStorage.setItem('why-dm-theme', themeId)
+    if (!THEMES.includes(themeId as Theme)) return
+
+    const nextTheme = themeId as Theme
+
+    setTheme(nextTheme)
+    saveTheme(nextTheme)
   }
 
   function selectPlayer(modeId: string) {
-  setMode(modeId)
+    setMode(modeId)
 
-  if (modeId === 'cassette') {
-    router.push('/cassette')
-  } else if (modeId === 'cd') {
-    router.push('/cd')
+    const route = playerRoutes[modeId]
+
+    if (route) {
+      router.push(route)
+    }
   }
-}
 
   return (
     <main
@@ -71,7 +99,12 @@ export default function Home() {
 
         <div className="top-actions">
           <span className="status">● SYSTEM ONLINE</span>
-          <button className="settings-button">⚙ Settings</button>
+          <button
+            className="settings-button"
+            onClick={() => router.push('/settings')}
+          >
+            ⚙ Settings
+          </button>
         </div>
       </header>
 
@@ -152,7 +185,7 @@ export default function Home() {
 
       <footer>
         <span>WHY_DM MUSIC © 2026</span>
-        <span>MADE FOR THE LOVE OF MUSIC.</span>
+        <span>MADE FOR THE LOVE OF MUSIC AND FOR MARKS.</span>
       </footer>
     </main>
   )
